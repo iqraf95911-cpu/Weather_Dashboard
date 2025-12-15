@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Advanced Weather Dashboard with real-time weather data, forecasts, and interactive maps">
+  <meta name="theme-color" content="#1a1a2e">
+  <title>Weather Dashboard</title>
+  
+  <!-- PWA Support -->
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icons/icon-192x192.png">
+  
+  <!-- Styles -->
+  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="css/buttons.css">
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="header-content">
+        <div class="header-left">
+          <h1><i class="fas fa-cloud-sun"></i> WeatherWise Pro</h1>
+          <div class="header-info">
+            <span id="currentDateTime" class="current-datetime"></span>
+            <span id="lastUpdated" class="last-updated"></span>
+          </div>
+        </div>
+        <div class="header-actions">
+          <div class="unit-toggle">
+            <button class="unit-btn active" data-unit="metric">°C</button>
+            <button class="unit-btn" data-unit="imperial">°F</button>
+          </div>
+          <button id="themeToggle" class="btn-icon" aria-label="Toggle theme">
+            <i class="fas fa-moon"></i>
+          </button>
+          <button id="settingsBtn" class="btn-icon" aria-label="Settings">
+            <i class="fas fa-cog"></i>
+          </button>
+        </div>
+      </div>
+      
+      <!-- Search Bar -->
+      <div class="search-bar">
+        <div class="search-container">
+          <i class="fas fa-search search-icon"></i>
+          <input type="text" id="cityInput" placeholder="Search for a city..." autocomplete="off">
+          <button id="searchBtn" class="btn-primary">Search</button>
+          <button id="locationBtn" class="btn-icon" aria-label="Use current location">
+            <i class="fas fa-location-arrow"></i>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <!-- Navigation Tabs -->
+    <nav class="dashboard-tabs">
+      <button class="tab-btn active" data-tab="current"><i class="fas fa-cloud-sun"></i> Current</button>
+      <button class="tab-btn" data-tab="forecast"><i class="fas fa-calendar-alt"></i> Forecast</button>
+      <button class="tab-btn" data-tab="air-quality"><i class="fas fa-wind"></i> Air Quality</button>
+      <button class="tab-btn" data-tab="uv-index"><i class="fas fa-sun"></i> UV Index</button>
+      <button class="tab-btn" data-tab="maps"><i class="fas fa-map-marked-alt"></i> Maps</button>
+    </nav>
+    
+    <!-- Quick Action Buttons -->
+    <div class="action-buttons">
+      <button class="btn btn-primary">
+        <i class="fas fa-sync-alt"></i> Refresh Data
+      </button>
+      <button class="btn btn-secondary">
+        <i class="fas fa-bell"></i> Set Alerts
+      </button>
+      <button class="btn btn-success">
+        <i class="fas fa-download"></i> Export Data
+      </button>
+      <button class="btn btn-warning">
+        <i class="fas fa-chart-line"></i> View Trends
+      </button>
+      <button class="btn btn-danger">
+        <i class="fas fa-exclamation-triangle"></i> Emergency
+      </button>
+    </div>
+    
+    <!-- Quick Stats -->
+    <div class="quick-stats">
+      <div class="stat-card">
+        <i class="fas fa-thermometer-half"></i>
+        <div class="stat-value" id="current-temp">--°C</div>
+        <div class="stat-label">Temperature</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-tint"></i>
+        <div class="stat-value" id="current-humidity">--%</div>
+        <div class="stat-label">Humidity</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-wind"></i>
+        <div class="stat-value" id="current-wind">-- km/h</div>
+        <div class="stat-label">Wind Speed</div>
+      </div>
+      <div class="stat-card">
+        <i class="fas fa-compress-arrows-alt"></i>
+        <div class="stat-value" id="current-pressure">-- hPa</div>
+        <div class="stat-label">Pressure</div>
+      </div>
+    </div>
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button class="btn btn-primary">
+        <i class="fas fa-sync-alt"></i> Refresh
+      </button>
+      <button class="btn btn-secondary">
+        <i class="fas fa-map-marked-alt"></i> View Map
+      </button>
+      <button class="btn btn-success">
+        <i class="fas fa-download"></i> Export Data
+      </button>
+      <button class="btn btn-warning">
+        <i class="fas fa-bell"></i> Set Alerts
+      </button>
+      <button class="btn btn-danger">
+        <i class="fas fa-exclamation-triangle"></i> Emergency
+      </button>
+    </div>
+
+    <main class="main-content">
+      <!-- Quick Stats -->
+      <div class="quick-stats">
+        <div class="stat-card">
+          <i class="fas fa-temperature-high"></i>
+          <div class="stat-value">28°C</div>
+          <div class="stat-label">Temperature</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-tint"></i>
+          <div class="stat-value">65%</div>
+          <div class="stat-label">Humidity</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-wind"></i>
+          <div class="stat-value">12 km/h</div>
+          <div class="stat-label">Wind Speed</div>
+        </div>
+        <div class="stat-card">
+          <i class="fas fa-sun"></i>
+          <div class="stat-value">UV 5</div>
+          <div class="stat-label">UV Index</div>
+        </div>
+      </div>
+
+      <!-- Search Section -->
+      <section class="search-section">
+        <div class="search-container">
+          <div class="search-box">
+            <div class="search-input-group">
+              <i class="fas fa-search search-icon"></i>
+              <input 
+                type="text" 
+                id="cityInput" 
+                placeholder="Search for a city..." 
+                aria-label="Search for a city"
+                autocomplete="off"
+              >
+              <button id="searchBtn" class="search-btn" aria-label="Search">
+                <i class="fas fa-search"></i>
+              </button>
+              <button id="locationBtn" class="location-btn" aria-label="Use current location">
+                <i class="fas fa-location-arrow"></i>
+              </button>
+            </div>
+            <div class="unit-toggle">
+              <button class="unit-btn active" data-unit="metric">°C</button>
+              <span class="divider">/</span>
+              <button class="unit-btn" data-unit="imperial">°F</button>
+            </div>
+          </div>
+          
+          <!-- Recent Searches -->
+          <div id="recentSearches" class="recent-searches">
+            <h3><i class="fas fa-history"></i> Recent Searches</h3>
+            <div id="searchList" class="search-list"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard Tabs -->
+      <nav class="dashboard-tabs">
+        <button class="tab-btn active" data-tab="current">
+          <i class="fas fa-cloud-sun"></i> Current
+        </button>
+        <button class="tab-btn" data-tab="forecast">
+          <i class="fas fa-calendar-alt"></i> Forecast
+        </button>
+        <button class="tab-btn" data-tab="air-quality">
+          <i class="fas fa-wind"></i> Air Quality
+        </button>
+        <button class="tab-btn" data-tab="uv-index">
+          <i class="fas fa-sun"></i> UV Index
+        </button>
+        <button class="tab-btn" data-tab="maps">
+          <i class="fas fa-map-marked-alt"></i> Maps
+        </button>
+      </nav>
+
+      <!-- Current Weather Section -->
+      <section id="currentWeather" class="dashboard-section active" data-section="current">
+        <div class="weather-header">
+          <div>
+            <h2 id="cityName">--</h2>
+            <p id="currentDate" class="date"></p>
+          </div>
+          <button id="favoriteBtn" class="favorite-btn" aria-label="Add to favorites">
+            <i class="far fa-heart"></i>
+          </button>
+        </div>
+        
+        <div class="current-weather">
+          <div class="main-weather">
+            <div class="temperature-container">
+              <img id="weatherIcon" src="" alt="Weather Icon" class="weather-icon">
+              <div class="temp-value" id="temperature">--<span class="temp-unit">°C</span></div>
+            </div>
+            <p id="description" class="weather-desc">--</p>
+          </div>
+          
+          <div class="weather-details">
+            <div class="detail-card">
+              <i class="fas fa-temperature-low"></i>
+              <div>
+                <span class="detail-label">Feels Like</span>
+                <span id="feelsLike" class="detail-value">--°</span>
+              </div>
+            </div>
+            <div class="detail-card">
+              <i class="fas fa-tint"></i>
+              <div>
+                <span class="detail-label">Humidity</span>
+                <span id="humidity" class="detail-value">--%</span>
+              </div>
+            </div>
+            <div class="detail-card">
+              <i class="fas fa-wind"></i>
+              <div>
+                <span class="detail-label">Wind</span>
+                <span id="windSpeed" class="detail-value">-- km/h</span>
+              </div>
+            </div>
+            <div class="detail-card">
+              <i class="fas fa-compress-alt"></i>
+              <div>
+                <span class="detail-label">Pressure</span>
+                <span id="pressure" class="detail-value">-- hPa</span>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <!-- Air Quality Index -->
+        <div class="air-quality" id="airQualitySection" style="display: none;">
+          <h3>Air Quality Index</h3>
+          <div class="aqi-container">
+            <div class="aqi-value" id="aqiValue">--</div>
+            <div class="aqi-category" id="aqiCategory">--</div>
+          </div>
+          <div class="aqi-scale">
+            <div class="aqi-level good">Good</div>
+            <div class="aqi-level moderate">Moderate</div>
+            <div class="aqi-level sensitive">Sensitive</div>
+            <div class="aqi-level unhealthy">Unhealthy</div>
+            <div class="aqi-level very-unhealthy">Very Unhealthy</div>
+            <div class="aqi-level hazardous">Hazardous</div>
+          </div>
+        </div>
+        
+        <!-- UV Index -->
+        <div class="uv-index" id="uvIndexSection" style="display: none;">
+          <h3>UV Index</h3>
+          <div class="uv-container">
+            <div class="uv-value" id="uvIndex">--</div>
+            <div class="uv-category" id="uvCategory">--</div>
+          </div>
+          <div class="uv-scale">
+            <div class="uv-level" style="--level: 1;">Low</div>
+            <div class="uv-level" style="--level: 3;">Moderate</div>
+            <div class="uv-level" style="--level: 6;">High</div>
+            <div class="uv-level" style="--level: 8;">Very High</div>
+            <div class="uv-level" style="--level: 11;">Extreme</div>
+          </div>
+        </div>
+      </section>
+      
+      <!-- Forecast Section -->
+      <section id="forecastSection" class="dashboard-section" data-section="forecast">
+        <div class="forecast-tabs">
+          <button class="forecast-tab active" data-forecast="hourly">Hourly</button>
+          <button class="forecast-tab" data-forecast="daily">5-Day</button>
+        </div>
+        
+        <!-- Hourly Forecast -->
+        <div id="hourlyForecast" class="forecast-container active">
+          <h3><i class="fas fa-clock"></i> Hourly Forecast</h3>
+          <div class="hourly-container" id="hourlyContainer">
+            <!-- Hourly forecast items will be inserted here by JavaScript -->
+          </div>
+        </div>
+        
+        <!-- Daily Forecast -->
+        <div id="dailyForecast" class="forecast-container">
+          <div class="forecast-cards" id="forecastCards">
+            <!-- Forecast cards will be inserted here by JavaScript -->
+          </div>
+        </div>
+      </section>
+
+      <!-- Air Quality Section -->
+      <section id="airQualitySection" class="dashboard-section" data-section="air-quality">
+        <h2><i class="fas fa-wind"></i> Air Quality Index</h2>
+        <div class="aqi-container">
+          <div class="aqi-value" id="aqiValue">--</div>
+          <div class="aqi-category" id="aqiCategory">--</div>
+          <div class="aqi-scale">
+            <div class="aqi-level good">0-50<br>Good</div>
+            <div class="aqi-level moderate">51-100<br>Moderate</div>
+            <div class="aqi-level sensitive">101-150<br>Unhealthy for Sensitive Groups</div>
+            <div class="aqi-level unhealthy">151-200<br>Unhealthy</div>
+            <div class="aqi-level very-unhealthy">201-300<br>Very Unhealthy</div>
+            <div class="aqi-level hazardous">301+<br>Hazardous</div>
+          </div>
+          <div class="pollutants">
+            <div class="pollutant">
+              <span class="pollutant-name">PM2.5</span>
+              <span class="pollutant-value" id="pm25">--</span>
+            </div>
+            <div class="pollutant">
+              <span class="pollutant-name">PM10</span>
+              <span class="pollutant-value" id="pm10">--</span>
+            </div>
+            <div class="pollutant">
+              <span class="pollutant-name">O₃</span>
+              <span class="pollutant-value" id="o3">--</span>
+            </div>
+            <div class="pollutant">
+              <span class="pollutant-name">NO₂</span>
+              <span class="pollutant-value" id="no2">--</span>
+            </div>
+            <div class="pollutant">
+              <span class="pollutant-name">SO₂</span>
+              <span class="pollutant-value" id="so2">--</span>
+            </div>
+            <div class="pollutant">
+              <span class="pollutant-name">CO</span>
+              <span class="pollutant-value" id="co">--</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- UV Index Section -->
+      <section id="uvIndexSection" class="dashboard-section" data-section="uv-index">
+        <h2><i class="fas fa-sun"></i> UV Index</h2>
+        <div class="uv-container">
+          <div class="uv-value">
+            <span id="uvIndex">--</span>
+            <span class="uv-category" id="uvCategory">--</span>
+          </div>
+          <div class="uv-scale">
+            <div class="uv-level" data-level="0">0-2<br>Low</div>
+            <div class="uv-level" data-level="1">3-5<br>Moderate</div>
+            <div class="uv-level" data-level="2">6-7<br>High</div>
+            <div class="uv-level" data-level="3">8-10<br>Very High</div>
+            <div class="uv-level" data-level="4">11+<br>Extreme</div>
+          </div>
+          <div class="uv-info">
+            <h3>UV Protection Tips</h3>
+            <ul class="uv-tips">
+              <li>Seek shade during midday hours (10 AM - 4 PM)</li>
+              <li>Wear protective clothing, including a wide-brimmed hat and UV-blocking sunglasses</li>
+              <li>Generously apply broad-spectrum SPF 30+ sunscreen every 2 hours</li>
+              <li>Be extra cautious near water, snow, and sand as they reflect UV rays</li>
+            </ul>
+          </div>
+        </div>
+      </section>
+
+      <!-- Weather Map Section -->
+      <section id="weatherMapSection" class="dashboard-section map-section" data-section="maps">
+        <h2><i class="fas fa-map-marked-alt"></i> Weather Map</h2>
+        <div class="map-controls">
+          <button class="map-layer-btn active" data-layer="temperature"><i class="fas fa-thermometer-half"></i> Temperature</button>
+          <button class="map-layer-btn" data-layer="precipitation"><i class="fas fa-cloud-rain"></i> Precipitation</button>
+          <button class="map-layer-btn" data-layer="clouds"><i class="fas fa-cloud"></i> Clouds</button>
+          <button class="map-layer-btn" data-layer="wind"><i class="fas fa-wind"></i> Wind</button>
+        </div>
+        <div id="map"></div>
+      </section>
+      
+      <!-- Weather Alerts -->
+      <section id="weatherAlerts" class="alerts-section" style="display: none;">
+        <h3><i class="fas fa-exclamation-triangle"></i> Weather Alerts</h3>
+        <div class="alerts-container" id="alertsContainer">
+          <!-- Weather alerts will be inserted here by JavaScript -->
+        </div>
+      </section>
+    </main>
+    
+    <!-- Navigation -->
+    <nav class="bottom-nav">
+      <button class="nav-btn active" data-section="current">
+        <i class="fas fa-home"></i>
+        <span>Current</span>
+      </button>
+      <button class="nav-btn" data-section="hourly">
+        <i class="fas fa-clock"></i>
+        <span>Hourly</span>
+      </button>
+      <button class="nav-btn" data-section="daily">
+        <i class="fas fa-calendar-alt"></i>
+        <span>Daily</span>
+      </button>
+      <button class="nav-btn" data-section="map">
+        <i class="fas fa-map-marked-alt"></i>
+        <span>Map</span>
+      </button>
+      <button class="nav-btn" data-section="favorites">
+        <i class="fas fa-star"></i>
+        <span>Favorites</span>
+      </button>
+    </nav>
+    
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+      <div class="spinner"></div>
+      <p>Loading weather data...</p>
+    </div>
+    
+    <!-- Error Modal -->
+    <div id="errorModal" class="modal">
+      <div class="modal-content">
+        <span class="close-btn">&times;</span>
+        <div class="modal-body" id="errorMessage">
+          <!-- Error message will be inserted here -->
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+  <script>
+    // Initialize the app when the DOM is fully loaded
+    document.addEventListener('DOMContentLoaded', function() {
+      // Load the main script
+      const script = document.createElement('script');
+      script.src = 'script.js';
+      document.body.appendChild(script);
+    });
+  </script>
+</body>
+</html>
+
